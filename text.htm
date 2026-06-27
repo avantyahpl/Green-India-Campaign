@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Green India 🌿</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f9fafb; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; margin-bottom: 2px; outline: none; background: #fff; }
+  input:focus { border-color: #15803d; box-shadow: 0 0 0 2px #bbf7d0; }
+  button { font-family: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+const LANGS = {
+  en: {
+    appName: "Green India", tagline: "Plant. Prove. Earn.",
+    login: "Login / Register", dashboard: "Dashboard", upload: "Upload Tree",
+    myTrees: "My Trees", admin: "Admin Panel", wallet: "Wallet",
+    name: "Full Name", mobile: "Mobile Number", aadhaar: "Aadhaar (last 4 digits)",
+    bank: "Bank Account No.", ifsc: "IFSC Code", upi: "UPI ID (optional)",
+    register: "Register & Continue", totalTrees: "Trees Planted", totalEarned: "Total Earned",
+    pending: "Pending", verified: "Verified", rejected: "Rejected",
+    withdraw: "Withdraw", minWithdraw: "Min. withdrawal:", balance: "Available Balance",
+    capturePhoto: "Take Photo", location: "Capture Location", submit: "Submit for Verification",
+    lat: "Latitude", lon: "Longitude", submitting: "Submitting...",
+    submitted: "Submitted! Awaiting verification.", photoReq: "Photo required",
+    locReq: "Location required", status: "Status", date: "Date", coords: "Coordinates",
+    approve: "Approve", reject: "Reject", pendingReview: "Pending Review",
+    allSubmissions: "All Submissions", tokenAmount: "Token Amount per Tree (₹)",
+    updateToken: "Update Token", tokenUpdated: "Token amount updated!",
+    payouts: "Payouts", processPayout: "Process Payout", payoutDone: "Payout processed!",
+    noTrees: "No trees uploaded yet.", noPending: "No pending submissions.",
+    user: "User", amount: "Amount", bankDetails: "Bank Details", logout: "Logout",
+    switchLang: "हिंदी", greeting: "Welcome", treeNo: "Tree #",
+    leaderboard: "Leaderboard", rank: "Rank", earnedSoFar: "Earned so far",
+    withdrawReq: "Withdraw Request Sent!", photoTip: "Tip: Stand next to the tree and take a clear photo.",
+  },
+  hi: {
+    appName: "ग्रीन इंडिया", tagline: "लगाओ। सिद्ध करो। कमाओ।",
+    login: "लॉगिन / पंजीकरण", dashboard: "डैशबोर्ड", upload: "पेड़ अपलोड करें",
+    myTrees: "मेरे पेड़", admin: "एडमिन पैनल", wallet: "वॉलेट",
+    name: "पूरा नाम", mobile: "मोबाइल नंबर", aadhaar: "आधार (अंतिम 4 अंक)",
+    bank: "बैंक खाता नंबर", ifsc: "IFSC कोड", upi: "UPI ID (वैकल्पिक)",
+    register: "पंजीकरण करें और जारी रखें", totalTrees: "लगाए गए पेड़", totalEarned: "कुल कमाई",
+    pending: "लंबित", verified: "सत्यापित", rejected: "अस्वीकृत",
+    withdraw: "निकासी", minWithdraw: "न्यूनतम निकासी:", balance: "उपलब्ध शेष",
+    capturePhoto: "फोटो लें", location: "स्थान कैप्चर करें", submit: "सत्यापन के लिए जमा करें",
+    lat: "अक्षांश", lon: "देशांतर", submitting: "जमा हो रहा है...",
+    submitted: "जमा हो गया! सत्यापन की प्रतीक्षा।", photoReq: "फोटो आवश्यक है",
+    locReq: "स्थान आवश्यक है", status: "स्थिति", date: "तारीख", coords: "निर्देशांक",
+    approve: "स्वीकृत करें", reject: "अस्वीकृत करें", pendingReview: "समीक्षा हेतु लंबित",
+    allSubmissions: "सभी सबमिशन", tokenAmount: "प्रति पेड़ टोकन राशि (₹)",
+    updateToken: "राशि अपडेट करें", tokenUpdated: "टोकन राशि अपडेट हो गई!",
+    payouts: "भुगतान", processPayout: "भुगतान प्रोसेस करें", payoutDone: "भुगतान प्रोसेस हो गया!",
+    noTrees: "अभी तक कोई पेड़ अपलोड नहीं किया।", noPending: "कोई लंबित सबमिशन नहीं।",
+    user: "उपयोगकर्ता", amount: "राशि", bankDetails: "बैंक विवरण", logout: "लॉगआउट",
+    switchLang: "English", greeting: "स्वागत है", treeNo: "पेड़ #",
+    leaderboard: "लीडरबोर्ड", rank: "रैंक", earnedSoFar: "अब तक की कमाई",
+    withdrawReq: "निकासी अनुरोध भेजा गया!", photoTip: "सुझाव: पेड़ के पास खड़े होकर स्पष्ट फोटो लें।",
+  }
+};
+
+const STATUS_COLOR = { pending: "#d97706", verified: "#16a34a", rejected: "#dc2626" };
+const STATUS_BG   = { pending: "#fef3c7", verified: "#dcfce7", rejected: "#fee2e2" };
+
+const initUsers = [
+  { id:1, name:"Ramesh Kumar",  mobile:"9876543210", aadhaar:"1234", bank:"1234567890", ifsc:"SBIN0001234", upi:"ramesh@upi", isAdmin:false },
+  { id:2, name:"Sunita Devi",   mobile:"9876541111", aadhaar:"5678", bank:"9876543210", ifsc:"HDFC0005678", upi:"sunita@upi", isAdmin:false },
+  { id:0, name:"Admin",         mobile:"0000000000", aadhaar:"0000", bank:"", ifsc:"", upi:"", isAdmin:true },
+];
+const initTrees = [
+  { id:1, userId:1, photo:null, lat:"30.3165", lon:"78.0322", date:"2026-06-01", status:"verified", token:100 },
+  { id:2, userId:1, photo:null, lat:"30.3200", lon:"78.0350", date:"2026-06-10", status:"pending",  token:100 },
+  { id:3, userId:2, photo:null, lat:"30.3100", lon:"78.0200", date:"2026-06-15", status:"verified", token:100 },
+];
+
+function App() {
+  const [lang, setLang] = React.useState("en");
+  const t = LANGS[lang];
+  const [screen, setScreen]         = React.useState("login");
+  const [users, setUsers]           = React.useState(initUsers);
+  const [trees, setTrees]           = React.useState(initTrees);
+  const [currentUser, setCurrentUser] = React.useState(null);
+  const [tokenAmt, setTokenAmt]     = React.useState(100);
+  const [adminTok, setAdminTok]     = React.useState("100");
+  const [tokenMsg, setTokenMsg]     = React.useState("");
+  const [payoutMsg, setPayoutMsg]   = React.useState({});
+  const [withdrawMsg, setWithdrawMsg] = React.useState("");
+  const [activeTab, setActiveTab]   = React.useState("dashboard");
+  const [form, setForm]             = React.useState({ name:"", mobile:"", aadhaar:"", bank:"", ifsc:"", upi:"" });
+  const [up, setUp]                 = React.useState({ photo:null, lat:null, lon:null, msg:"", loading:false, err:"" });
+  const [nextId, setNextId]         = React.useState(10);
+  const fileRef = React.useRef();
+
+  const login  = u => { setCurrentUser(u); setActiveTab("dashboard"); setScreen("app"); };
+  const logout = () => { setCurrentUser(null); setScreen("login"); };
+
+  const myTrees      = currentUser ? trees.filter(tr => tr.userId === currentUser.id) : [];
+  const verifiedTrees = myTrees.filter(tr => tr.status === "verified");
+  const earned       = verifiedTrees.reduce((s, tr) => s + tr.token, 0);
+  const statusCount  = s => myTrees.filter(tr => tr.status === s).length;
+
+  const getLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        p => setUp(u => ({ ...u, lat: p.coords.latitude.toFixed(5), lon: p.coords.longitude.toFixed(5), err:"" })),
+        () => setUp(u => ({ ...u, lat:"30.31650", lon:"78.03220", err:"" }))
+      );
+    } else {
+      setUp(u => ({ ...u, lat:"30.31650", lon:"78.03220" }));
+    }
+  };
+
+  const handlePhoto = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => setUp(u => ({ ...u, photo: ev.target.result, err:"" }));
+    r.readAsDataURL(f);
+  };
+
+  const submitTree = () => {
+    if (!up.photo) { setUp(u => ({ ...u, err: t.photoReq })); return; }
+    if (!up.lat)   { setUp(u => ({ ...u, err: t.locReq  })); return; }
+    setUp(u => ({ ...u, loading:true, err:"" }));
+    setTimeout(() => {
+      setTrees(prev => [...prev, { id:nextId, userId:currentUser.id, photo:up.photo, lat:up.lat, lon:up.lon, date:new Date().toISOString().slice(0,10), status:"pending", token:tokenAmt }]);
+      setNextId(n => n+1);
+      setUp({ photo:null, lat:null, lon:null, msg:t.submitted, loading:false, err:"" });
+    }, 1200);
+  };
+
+  const adminApprove = id => setTrees(p => p.map(tr => tr.id===id ? {...tr, status:"verified", token:tokenAmt} : tr));
+  const adminReject  = id => setTrees(p => p.map(tr => tr.id===id ? {...tr, status:"rejected"} : tr));
+
+  const updateToken = () => {
+    const v = parseInt(adminTok); if (isNaN(v)||v<=0) return;
+    setTokenAmt(v); setTokenMsg(t.tokenUpdated);
+    setTimeout(() => setTokenMsg(""), 2000);
+  };
+  const processPayout = uid => {
+    setPayoutMsg(p => ({ ...p, [uid]: t.payoutDone }));
+    setTimeout(() => setPayoutMsg(p => { const n={...p}; delete n[uid]; return n; }), 2000);
+  };
+
+  const leaderboard = users.filter(u => !u.isAdmin).map(u => {
+    const uv = trees.filter(tr => tr.userId===u.id && tr.status==="verified");
+    return { ...u, count:uv.length, earned:uv.reduce((s,tr)=>s+tr.token,0) };
+  }).sort((a,b) => b.earned - a.earned);
+
+  const pendingTrees    = trees.filter(tr => tr.status==="pending");
+  const nonAdminUsers   = users.filter(u => !u.isAdmin);
+
+  const badge = status => (
+    <span style={{ background:STATUS_BG[status], color:STATUS_COLOR[status], borderRadius:6, padding:"2px 10px", fontSize:12, fontWeight:500 }}>
+      {t[status]}
+    </span>
+  );
+
+  const navItems = currentUser?.isAdmin
+    ? [
+        { key:"admin_pending", icon:"🔍", label:t.pendingReview.split(" ")[0] },
+        { key:"admin_token",   icon:"⚙️", label:"Token" },
+        { key:"admin_payouts", icon:"💳", label:t.payouts },
+        { key:"leaderboard",   icon:"🏆", label:t.leaderboard },
+      ]
+    : [
+        { key:"dashboard", icon:"🏠", label:t.dashboard },
+        { key:"upload",    icon:"📸", label:t.upload.split(" ")[0] },
+        { key:"my_trees",  icon:"🌳", label:t.myTrees.split(" ")[0] },
+        { key:"wallet",    icon:"💰", label:t.wallet },
+      ];
+
+  const greenBtn = (onClick, label, full=true) => (
+    <button onClick={onClick} style={{ width:full?"100%":"auto", background:"#15803d", color:"#fff", border:"none", borderRadius:8, padding:"12px 16px", fontSize:14, cursor:"pointer", marginBottom:8 }}>
+      {label}
+    </button>
+  );
+
+  return (
+    <div style={{ maxWidth:390, margin:"0 auto", fontFamily:"-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", background:"#f9fafb", minHeight:"100vh", display:"flex", flexDirection:"column" }}>
+
+      {/* HEADER */}
+      <div style={{ background:"#15803d", padding:"14px 16px 10px", display:"flex", alignItems:"center", justifyContent:"space-between", position:"sticky", top:0, zIndex:10 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+          <span style={{ fontSize:22 }}>🌿</span>
+          <div>
+            <div style={{ color:"#fff", fontWeight:600, fontSize:16, lineHeight:1.2 }}>{t.appName}</div>
+            {screen==="app" && currentUser && <div style={{ color:"#bbf7d0", fontSize:11 }}>{t.greeting}, {currentUser.name.split(" ")[0]}</div>}
+          </div>
+        </div>
+        <div style={{ display:"flex", gap:8 }}>
+          <button onClick={() => setLang(l => l==="en"?"hi":"en")} style={{ background:"rgba(255,255,255,0.2)", border:"none", color:"#fff", borderRadius:6, padding:"4px 10px", fontSize:12, cursor:"pointer" }}>{t.switchLang}</button>
+          {screen==="app" && <button onClick={logout} style={{ background:"rgba(255,255,255,0.15)", border:"none", color:"#fff", borderRadius:6, padding:"4px 10px", fontSize:12, cursor:"pointer" }}>⏻</button>}
+        </div>
+      </div>
+
+      {/* CONTENT */}
+      <div style={{ flex:1, overflowY:"auto", padding:"16px 16px 90px" }}>
+
+        {/* LOGIN */}
+        {screen==="login" && (
+          <div>
+            <div style={{ textAlign:"center", margin:"20px 0 16px" }}>
+              <div style={{ fontSize:48, marginBottom:6 }}>🌳</div>
+              <div style={{ fontSize:22, fontWeight:600, color:"#14532d" }}>{t.appName}</div>
+              <div style={{ color:"#6b7280", fontSize:14, marginTop:4 }}>{t.tagline}</div>
+              <div style={{ marginTop:14, background:"#f0fdf4", border:"1px solid #86efac", borderRadius:12, padding:"12px 14px" }}>
+                <div style={{ fontSize:11, color:"#15803d", letterSpacing:0.5, marginBottom:4, fontWeight:600 }}>AN INITIATIVE BY</div>
+                <div style={{ fontSize:17, fontWeight:600, color:"#14532d" }}>🌱 Aashmi Gupta</div>
+                <div style={{ fontSize:13, color:"#15803d", marginTop:2 }}>Co-Ordinator, Green India Campaign</div>
+                <div style={{ fontSize:12, color:"#4ade80", marginTop:2 }}>Class XI · Future Changemaker 🌍</div>
+              </div>
+            </div>
+
+            <div style={{ marginBottom:10 }}>
+              <div style={{ fontSize:13, color:"#6b7280", marginBottom:4 }}>{t.mobile}</div>
+              <input placeholder="e.g. 9876543210" value={form.mobile} onChange={e => setForm(f=>({...f,mobile:e.target.value}))} />
+            </div>
+            <button onClick={() => {
+              const found = users.find(u => u.mobile===form.mobile);
+              if (found) { login(found); return; }
+              if (!form.name || form.mobile.length<10) return;
+              const nu = { id:users.length+10, name:form.name, mobile:form.mobile, aadhaar:form.aadhaar, bank:form.bank, ifsc:form.ifsc, upi:form.upi, isAdmin:false };
+              setUsers(p => [...p, nu]); login(nu);
+            }} style={{ width:"100%", background:"#15803d", color:"#fff", border:"none", borderRadius:8, padding:"12px", fontSize:15, cursor:"pointer", marginBottom:12, fontWeight:500 }}>
+              {t.login}
+            </button>
+
+            <div style={{ borderTop:"1px solid #e5e7eb", paddingTop:12, marginTop:4 }}>
+              <div style={{ fontSize:13, color:"#6b7280", marginBottom:8, fontWeight:500 }}>New user? Fill details:</div>
+              {[["name",t.name],["aadhaar",t.aadhaar],["bank",t.bank],["ifsc",t.ifsc],["upi",t.upi]].map(([k,label]) => (
+                <div key={k} style={{ marginBottom:8 }}>
+                  <div style={{ fontSize:12, color:"#9ca3af", marginBottom:3 }}>{label}</div>
+                  <input value={form[k]} onChange={e => setForm(f=>({...f,[k]:e.target.value}))} />
+                </div>
+              ))}
+            </div>
+
+            <div style={{ marginTop:12, borderTop:"1px solid #e5e7eb", paddingTop:12 }}>
+              <div style={{ fontSize:12, color:"#9ca3af", marginBottom:6 }}>Demo logins:</div>
+              {initUsers.map(u => (
+                <button key={u.id} onClick={() => login(u)} style={{ width:"100%", marginBottom:6, background:u.isAdmin?"#1e40af":"#fff", color:u.isAdmin?"#fff":"#111827", border:"1px solid #e5e7eb", borderRadius:8, padding:"8px 12px", cursor:"pointer", textAlign:"left", fontSize:13 }}>
+                  {u.isAdmin?"🛡 ":"👤 "}{u.name} {u.isAdmin?"(Admin)":`— ${u.mobile}`}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* APP */}
+        {screen==="app" && (
+          <>
+            {/* DASHBOARD */}
+            {activeTab==="dashboard" && (
+              <div>
+                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:14 }}>
+                  {[
+                    { label:t.totalTrees, val:myTrees.length,        icon:"🌱", col:"#15803d", bg:"#dcfce7" },
+                    { label:t.totalEarned, val:`₹${earned}`,         icon:"💰", col:"#1d4ed8", bg:"#dbeafe" },
+                    { label:t.verified,    val:statusCount("verified"),icon:"✅", col:"#16a34a", bg:"#f0fdf4" },
+                    { label:t.pending,     val:statusCount("pending"), icon:"⏳", col:"#d97706", bg:"#fef9c3" },
+                  ].map(({ label, val, icon, col, bg }) => (
+                    <div key={label} style={{ background:bg, borderRadius:12, padding:"14px 12px", border:`1px solid ${col}33` }}>
+                      <div style={{ fontSize:22 }}>{icon}</div>
+                      <div style={{ fontSize:22, fontWeight:600, color:col, margin:"4px 0 2px" }}>{val}</div>
+                      <div style={{ fontSize:12, color:col }}>{label}</div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ background:"#f0fdf4", border:"1px solid #86efac", borderRadius:12, padding:"12px 14px", marginBottom:14 }}>
+                  <div style={{ fontSize:13, color:"#15803d", fontWeight:500 }}>Current token value</div>
+                  <div style={{ fontSize:26, fontWeight:600, color:"#15803d" }}>₹{tokenAmt} <span style={{ fontSize:14, fontWeight:400 }}>/ tree</span></div>
+                </div>
+                <div style={{ fontSize:14, fontWeight:500, color:"#111827", marginBottom:8 }}>{t.myTrees}</div>
+                {myTrees.length===0 && <div style={{ color:"#9ca3af", fontSize:13 }}>{t.noTrees}</div>}
+                {myTrees.slice(-3).reverse().map(tr => (
+                  <div key={tr.id} style={{ background:"#fff", border:"1px solid #e5e7eb", borderRadius:10, padding:"10px 12px", marginBottom:8, display:"flex", alignItems:"center", gap:10 }}>
+                    <div style={{ width:40, height:40, borderRadius:8, background:"#bbf7d0", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, flexShrink:0 }}>🌱</div>
+                    <div style={{ flex:1 }}>
+                      <div style={{ fontSize:13, fontWeight:500 }}>{t.treeNo}{tr.id}</div>
+                      <div style={{ fontSize:11, color:"#9ca3af" }}>{tr.date} · {tr.lat}, {tr.lon}</div>
+                    </div>
+                    {badge(tr.status)}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* UPLOAD */}
+            {activeTab==="upload" && (
+              <div>
+                <div style={{ fontSize:16, fontWeight:600, marginBottom:12, color:"#111827" }}>{t.upload}</div>
+                <div style={{ background:"#f0fdf4", borderRadius:10, padding:"10px 12px", marginBottom:12, fontSize:12, color:"#15803d" }}>🌿 {t.photoTip}</div>
+                <input ref={fileRef} type="file" accept="image/*" capture="environment" style={{ display:"none" }} onChange={handlePhoto} />
+                <div onClick={() => fileRef.current.click()} style={{ border:"2px dashed #86efac", borderRadius:12, minHeight:160, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", cursor:"pointer", background:"#f0fdf4", marginBottom:12, overflow:"hidden" }}>
+                  {up.photo
+                    ? <img src={up.photo} alt="tree" style={{ width:"100%", maxHeight:200, objectFit:"cover" }} />
+                    : <><div style={{ fontSize:36, marginBottom:6 }}>📸</div><div style={{ fontSize:14, color:"#15803d", fontWeight:500 }}>{t.capturePhoto}</div></>
+                  }
+                </div>
+                <button onClick={getLocation} style={{ width:"100%", background:up.lat?"#dcfce7":"#fff", border:"1px solid #86efac", borderRadius:8, padding:"11px", cursor:"pointer", marginBottom:4, color:up.lat?"#15803d":"#374151", fontSize:14, fontWeight:500 }}>
+                  📍 {t.location}
+                </button>
+                {up.lat && <div style={{ fontSize:12, color:"#6b7280", marginBottom:10, padding:"6px 10px", background:"#f9fafb", borderRadius:6, border:"1px solid #e5e7eb" }}>
+                  {t.lat}: {up.lat} · {t.lon}: {up.lon}
+                </div>}
+                {up.err && <div style={{ color:"#dc2626", fontSize:13, marginBottom:8 }}>{up.err}</div>}
+                {up.msg && <div style={{ color:"#15803d", fontSize:13, marginBottom:8, fontWeight:500 }}>{up.msg}</div>}
+                <button onClick={submitTree} disabled={up.loading} style={{ width:"100%", background:"#15803d", color:"#fff", border:"none", borderRadius:8, padding:"13px", fontSize:15, cursor:"pointer", opacity:up.loading?0.7:1, fontWeight:500 }}>
+                  {up.loading ? t.submitting : t.submit}
+                </button>
+                <div style={{ marginTop:10, fontSize:12, color:"#9ca3af", textAlign:"center" }}>Each verified tree = ₹{tokenAmt} token</div>
+              </div>
+            )}
+
+            {/* MY TREES */}
+            {activeTab==="my_trees" && (
+              <div>
+                <div style={{ fontSize:16, fontWeight:600, marginBottom:12 }}>{t.myTrees}</div>
+                {myTrees.length===0 && <div style={{ color:"#9ca3af", fontSize:13 }}>{t.noTrees}</div>}
+                {myTrees.map(tr => (
+                  <div key={tr.id} style={{ background:"#fff", border:"1px solid #e5e7eb", borderRadius:12, padding:"12px 14px", marginBottom:10 }}>
+                    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
+                      <div style={{ display:"flex", gap:10, alignItems:"center" }}>
+                        <div style={{ width:44, height:44, borderRadius:8, background:tr.photo?"transparent":"#bbf7d0", display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden", flexShrink:0 }}>
+                          {tr.photo ? <img src={tr.photo} style={{ width:44, height:44, objectFit:"cover" }} /> : <span style={{ fontSize:22 }}>🌱</span>}
+                        </div>
+                        <div>
+                          <div style={{ fontWeight:500, fontSize:14 }}>{t.treeNo}{tr.id}</div>
+                          <div style={{ fontSize:11, color:"#9ca3af" }}>{tr.date}</div>
+                        </div>
+                      </div>
+                      {badge(tr.status)}
+                    </div>
+                    <div style={{ marginTop:8, fontSize:12, color:"#6b7280", display:"flex", gap:16 }}>
+                      <span>📍 {tr.lat}, {tr.lon}</span>
+                      {tr.status==="verified" && <span style={{ color:"#15803d", fontWeight:500 }}>₹{tr.token}</span>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* WALLET */}
+            {activeTab==="wallet" && (
+              <div>
+                <div style={{ background:"#15803d", borderRadius:14, padding:"20px 18px", marginBottom:14, color:"#fff" }}>
+                  <div style={{ fontSize:13, opacity:0.8, marginBottom:4 }}>{t.balance}</div>
+                  <div style={{ fontSize:32, fontWeight:600 }}>₹{earned}</div>
+                  <div style={{ fontSize:12, opacity:0.7, marginTop:4 }}>{verifiedTrees.length} verified trees × ₹{tokenAmt}</div>
+                </div>
+                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:14 }}>
+                  <div style={{ background:"#dbeafe", borderRadius:10, padding:"12px", textAlign:"center" }}>
+                    <div style={{ fontSize:11, color:"#1d4ed8", marginBottom:2 }}>{t.verified}</div>
+                    <div style={{ fontSize:22, fontWeight:600, color:"#1d4ed8" }}>{statusCount("verified")}</div>
+                  </div>
+                  <div style={{ background:"#fef9c3", borderRadius:10, padding:"12px", textAlign:"center" }}>
+                    <div style={{ fontSize:11, color:"#d97706", marginBottom:2 }}>{t.pending}</div>
+                    <div style={{ fontSize:22, fontWeight:600, color:"#d97706" }}>{statusCount("pending")}</div>
+                  </div>
+                </div>
+                <div style={{ background:"#fff", border:"1px solid #e5e7eb", borderRadius:12, padding:"14px", marginBottom:12 }}>
+                  <div style={{ fontSize:14, fontWeight:500, marginBottom:10 }}>{t.bankDetails}</div>
+                  {[["Bank Acct", currentUser?.bank||"—"],["IFSC", currentUser?.ifsc||"—"],["UPI", currentUser?.upi||"—"]].map(([k,v]) => (
+                    <div key={k} style={{ display:"flex", justifyContent:"space-between", fontSize:13, marginBottom:6, color:"#6b7280" }}>
+                      <span>{k}</span><span style={{ color:"#111827", fontWeight:500 }}>{v}</span>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ fontSize:12, color:"#9ca3af", marginBottom:6 }}>{t.minWithdraw} ₹{tokenAmt*5} (5 trees)</div>
+                <button onClick={() => { if(earned>=tokenAmt*5){ setWithdrawMsg(t.withdrawReq); setTimeout(()=>setWithdrawMsg(""),2500); }}} style={{ width:"100%", background:earned>=tokenAmt*5?"#15803d":"#86efac", color:"#fff", border:"none", borderRadius:8, padding:"12px", fontSize:14, cursor:"pointer", fontWeight:500 }}>
+                  ⬆ {t.withdraw}
+                </button>
+                {withdrawMsg && <div style={{ marginTop:8, color:"#15803d", fontSize:13, textAlign:"center", fontWeight:500 }}>{withdrawMsg}</div>}
+              </div>
+            )}
+
+            {/* ADMIN PENDING */}
+            {activeTab==="admin_pending" && (
+              <div>
+                <div style={{ fontSize:16, fontWeight:600, marginBottom:12 }}>{t.pendingReview}</div>
+                {pendingTrees.length===0 && <div style={{ color:"#9ca3af", fontSize:13 }}>{t.noPending}</div>}
+                {pendingTrees.map(tr => {
+                  const u = users.find(u=>u.id===tr.userId);
+                  return (
+                    <div key={tr.id} style={{ background:"#fff", border:"1px solid #e5e7eb", borderRadius:12, padding:"12px 14px", marginBottom:12 }}>
+                      <div style={{ display:"flex", gap:10, marginBottom:10 }}>
+                        <div style={{ width:50, height:50, borderRadius:8, background:tr.photo?"transparent":"#bbf7d0", display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden", flexShrink:0 }}>
+                          {tr.photo ? <img src={tr.photo} style={{ width:50,height:50,objectFit:"cover" }} /> : <span style={{ fontSize:24 }}>🌱</span>}
+                        </div>
+                        <div>
+                          <div style={{ fontWeight:500, fontSize:14 }}>{t.treeNo}{tr.id}</div>
+                          <div style={{ fontSize:12, color:"#6b7280" }}>{u?.name} · {tr.date}</div>
+                          <div style={{ fontSize:11, color:"#9ca3af" }}>📍 {tr.lat}, {tr.lon}</div>
+                        </div>
+                      </div>
+                      <div style={{ display:"flex", gap:8 }}>
+                        <button onClick={()=>adminApprove(tr.id)} style={{ flex:1, background:"#15803d", color:"#fff", border:"none", borderRadius:7, padding:"9px", fontSize:13, cursor:"pointer", fontWeight:500 }}>✅ {t.approve}</button>
+                        <button onClick={()=>adminReject(tr.id)}  style={{ flex:1, background:"#fee2e2", color:"#dc2626", border:"1px solid #fca5a5", borderRadius:7, padding:"9px", fontSize:13, cursor:"pointer", fontWeight:500 }}>✗ {t.reject}</button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* ADMIN TOKEN */}
+            {activeTab==="admin_token" && (
+              <div>
+                <div style={{ fontSize:16, fontWeight:600, marginBottom:12 }}>Token Settings</div>
+                <div style={{ background:"#f0fdf4", borderRadius:12, padding:"14px", marginBottom:14 }}>
+                  <div style={{ fontSize:13, color:"#6b7280", marginBottom:4 }}>{t.tokenAmount}</div>
+                  <div style={{ fontSize:28, fontWeight:600, color:"#15803d" }}>₹{tokenAmt}</div>
+                  <div style={{ fontSize:12, color:"#9ca3af" }}>Current value per verified tree</div>
+                </div>
+                <div style={{ marginBottom:10 }}>
+                  <div style={{ fontSize:13, color:"#6b7280", marginBottom:6 }}>{t.tokenAmount}</div>
+                  <input type="number" value={adminTok} onChange={e=>setAdminTok(e.target.value)} style={{ fontSize:18 }} />
+                </div>
+                <button onClick={updateToken} style={{ width:"100%", background:"#15803d", color:"#fff", border:"none", borderRadius:8, padding:"12px", fontSize:14, cursor:"pointer", fontWeight:500 }}>{t.updateToken}</button>
+                {tokenMsg && <div style={{ marginTop:8, color:"#15803d", fontWeight:500, fontSize:13, textAlign:"center" }}>{tokenMsg}</div>}
+              </div>
+            )}
+
+            {/* ADMIN PAYOUTS */}
+            {activeTab==="admin_payouts" && (
+              <div>
+                <div style={{ fontSize:16, fontWeight:600, marginBottom:12 }}>{t.payouts}</div>
+                {nonAdminUsers.map(u => {
+                  const uv = trees.filter(tr=>tr.userId===u.id&&tr.status==="verified");
+                  const total = uv.reduce((s,tr)=>s+tr.token,0);
+                  return (
+                    <div key={u.id} style={{ background:"#fff", border:"1px solid #e5e7eb", borderRadius:12, padding:"12px 14px", marginBottom:10 }}>
+                      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
+                        <div>
+                          <div style={{ fontWeight:500, fontSize:14 }}>{u.name}</div>
+                          <div style={{ fontSize:12, color:"#9ca3af" }}>{uv.length} trees · {u.upi||u.bank}</div>
+                        </div>
+                        <div style={{ fontSize:20, fontWeight:600, color:"#15803d" }}>₹{total}</div>
+                      </div>
+                      <button onClick={()=>processPayout(u.id)} style={{ width:"100%", background:total>0?"#15803d":"#d1fae5", color:total>0?"#fff":"#166534", border:"none", borderRadius:7, padding:"9px", fontSize:13, cursor:"pointer", fontWeight:500 }}>
+                        💳 {t.processPayout}
+                      </button>
+                      {payoutMsg[u.id] && <div style={{ marginTop:6, color:"#15803d", fontSize:12, textAlign:"center" }}>{payoutMsg[u.id]}</div>}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* LEADERBOARD */}
+            {activeTab==="leaderboard" && (
+              <div>
+                <div style={{ fontSize:16, fontWeight:600, marginBottom:12 }}>{t.leaderboard}</div>
+                {leaderboard.map((u,i) => (
+                  <div key={u.id} style={{ background:i===0?"#fef9c3":"#fff", border:`1px solid ${i===0?"#fcd34d":"#e5e7eb"}`, borderRadius:12, padding:"12px 14px", marginBottom:8, display:"flex", alignItems:"center", gap:12 }}>
+                    <div style={{ width:32, height:32, borderRadius:"50%", background:i===0?"#fcd34d":i===1?"#d1d5db":"#fed7aa", display:"flex", alignItems:"center", justifyContent:"center", fontWeight:600, fontSize:14, flexShrink:0 }}>{i+1}</div>
+                    <div style={{ flex:1 }}>
+                      <div style={{ fontWeight:500, fontSize:14 }}>{u.name}</div>
+                      <div style={{ fontSize:12, color:"#9ca3af" }}>{u.count} trees</div>
+                    </div>
+                    <div style={{ fontWeight:600, color:"#15803d", fontSize:15 }}>₹{u.earned}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* BOTTOM NAV */}
+      {screen==="app" && (
+        <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:390, background:"#fff", borderTop:"1px solid #e5e7eb", display:"flex", padding:"8px 0 12px" }}>
+          {navItems.map(item => (
+            <button key={item.key} onClick={()=>setActiveTab(item.key)} style={{ flex:1, background:"transparent", border:"none", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2, padding:"4px 0" }}>
+              <span style={{ fontSize:20 }}>{item.icon}</span>
+              <span style={{ fontSize:10, color:activeTab===item.key?"#15803d":"#9ca3af", fontWeight:activeTab===item.key?600:400 }}>{item.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
